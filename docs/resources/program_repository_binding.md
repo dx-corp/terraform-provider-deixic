@@ -14,6 +14,6 @@ Required configuration:
 
 The built-in repository `details` group includes the `asset` reference field, so that group cannot be source-bound. Use a compatible existing group or publish an additive schema revision with optional text fields in a new group through the type owner. Existing field groups and relationship targets remain immutable. The selected program record must also use a schema revision with the required repository relationship.
 
-Optional `family_stable_id` and `record_suffix` default to `resource_family:github.classic_protection.observed` and `classic_protection`. The source record ID is `github_repo_id` followed by `record_suffix`.
+Optional `family_stable_id` and `record_suffix` default to `resource_family:github.classic_protection.observed` and U+001F followed by `classic_protection`. The source record ID is `github_repo_id` followed by `record_suffix`, which matches the connector's key for the repository's protection record.
 
 Creation and binding keys include the canonical type/revision, initial repository value, source coordinates, groups, and field mappings. Retrying the same intent reuses its record and reads current owner state, and replays the exact binding command through its matching owner receipt before linking. A foreign binding without that receipt is refused. A changed intent uses a different creation key; it cannot silently adopt a previously bound record. Records retained from earlier intents remain source-owned.
