@@ -72,6 +72,9 @@ func init() {
 			}
 			return response, nil
 		}
+		if s.denySourceBinds {
+			return nil, &recordFailure{http.StatusForbidden, "permission_denied", "The source owner does not grant this caller access to the bound record"}
+		}
 		object := testRepositories[request.GetObjectId()]
 		if object != nil && testRepositoryBindings[object.GetObjectId()] != nil {
 			return nil, &recordFailure{http.StatusBadRequest, "invalid_argument", "Source binding already exists"}
@@ -172,7 +175,7 @@ func TestAccProgramRepositoryBindingBindsAndLinks(t *testing.T) {
 					func(*terraform.State) error {
 						object := testRepositories["repo_1"]
 						binding := testRepositoryBindings["repo_1"]
-						if testRepositoryBindings[object.GetObjectId()] == nil || binding.GetRecordId() != "1211645548classic_protection" || binding.GetConnectionId() != "conn_github" || binding.GetFamilyStableId() != "resource_family:github.classic_protection.observed" {
+						if testRepositoryBindings[object.GetObjectId()] == nil || binding.GetRecordId() != "1211645548\x1fclassic_protection" || binding.GetConnectionId() != "conn_github" || binding.GetFamilyStableId() != "resource_family:github.classic_protection.observed" {
 							return fmt.Errorf("source binding intent wrong: %v", binding)
 						}
 						if !testPrograms.links["program_1"]["repo_1"] {
@@ -307,4 +310,23 @@ func TestAccRepositoryBindingRejects65CompleteMappingsBeforeCreate(t *testing.T)
 	if fixture.calls["ListBusinessObjectTypes"] != 0 || fixture.calls["CreateBusinessObject"] != 0 || fixture.calls["BindBusinessObjectSource"] != 0 || len(testRepositories) != 0 {
 		t.Fatalf("oversized intent reached owner calls or created records: calls=%v records=%d", fixture.calls, len(testRepositories))
 	}
+}
+
+func TestAccRepositoryBindingRetryAfterUnframedDefaultReusesTheSavedRecord(t *testing.T) {
+	fixture, url := repositoryBindingFixture(t)
+	config := repositoryBindingConfig(url, fixture, "org/repo", "42")
+	// The earlier provider default: the unframed suffix, refused at bind after the record was created.
+	earlier := strings.Replace(config, `repository_type_id = "type-repo"`, "repository_type_id = \"type-repo\"\n  record_suffix = \"classic_protection\"", 1)
+	resource.Test(t, resource.TestCase{ProtoV6ProviderFactories: testProviderFactories(nil), Steps: []resource.TestStep{
+		{PreConfig: func() { fixture.denySourceBinds = true }, Config: earlier, ExpectError: regexp.MustCompile("Bind repository to its GitHub source")},
+		{PreConfig: func() { fixture.denySourceBinds = false }, Config: config, Check: resource.ComposeAggregateTestCheckFunc(resource.TestCheckResourceAttr("deixic_program_repository_binding.repo", "id", "repo_1"), func(*terraform.State) error {
+			if len(testRepositories) != 1 {
+				return fmt.Errorf("the retry created a second repository record: %d", len(testRepositories))
+			}
+			if got := testRepositoryBindings["repo_1"].GetRecordId(); got != "42\x1fclassic_protection" {
+				return fmt.Errorf("the retry bound %q, not the framed protection key", got)
+			}
+			return nil
+		})},
+	}})
 }

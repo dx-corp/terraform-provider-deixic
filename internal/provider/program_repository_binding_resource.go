@@ -24,7 +24,11 @@ var (
 const (
 	repositoriesRelationship = "repositories"
 	defaultRepositoryFamily  = "resource_family:github.classic_protection.observed"
-	defaultRepositoryRecord  = "classic_protection"
+	// The connector keys a repository's protection record as the repository ID, U+001F, then the family ID.
+	defaultRepositoryRecord = "\x1fclassic_protection"
+	// The earlier default named the same record without the separator. Creation keys keep that spelling for the
+	// default, so a create retried after upgrading reuses the repository record the earlier attempt saved.
+	legacyRepositoryRecord = "classic_protection"
 )
 
 type programRepositoryBindingResource struct{ client *Client }
@@ -66,7 +70,7 @@ func (r *programRepositoryBindingResource) Schema(_ context.Context, _ resource.
 			"github_repo_id":   requiredReplaceString(),
 			"family_stable_id": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(defaultRepositoryFamily), PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}},
 			"record_suffix": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(defaultRepositoryRecord),
-				Description:   "Appended to github_repo_id to form the source record ID.",
+				Description:   "Appended to github_repo_id to form the source record ID. The default is U+001F followed by classic_protection, the connector's key for a repository's protection record.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}},
 			"repository_type_id": requiredReplaceString(),
 			"source_group_ids":   schema.SetAttribute{Required: true, ElementType: types.StringType, Description: "Explicit source-owned group IDs of the repository type. Every selected field must support source mapping.", PlanModifiers: []planmodifier.Set{setplanmodifier.RequiresReplace()}},
@@ -116,7 +120,7 @@ func (r *programRepositoryBindingResource) Create(ctx context.Context, req resou
 		OrganizationID: c.organizationID, WorkspaceID: c.workspaceID, TypeID: typeID,
 		SchemaRevision: intent.definition.GetRevision(), DisplayFieldID: intent.definition.GetDisplayFieldId(),
 		ConnectionID: plan.ConnectionID.ValueString(), GitHubRepoID: plan.GitHubRepoID.ValueString(), Repository: plan.Repository.ValueString(),
-		FamilyStableID: plan.FamilyStableID.ValueString(), RecordSuffix: plan.RecordSuffix.ValueString(), Groups: intent.groups, Fields: intent.fields,
+		FamilyStableID: plan.FamilyStableID.ValueString(), RecordSuffix: creationRecordSuffix(plan.RecordSuffix.ValueString()), Groups: intent.groups, Fields: intent.fields,
 	})
 	if err != nil {
 		resp.Diagnostics.AddError("Encode repository source intent", err.Error())
@@ -224,4 +228,13 @@ func (r *programRepositoryBindingResource) Delete(ctx context.Context, req resou
 	if err != nil && !errors.Is(err, ErrNotFound) {
 		resp.Diagnostics.AddError("Unlink repository from program", err.Error())
 	}
+}
+
+// creationRecordSuffix is the record suffix as the repository creation key spells it. The default and its earlier
+// unframed spelling name the same connector record, so both produce one key.
+func creationRecordSuffix(suffix string) string {
+	if suffix == defaultRepositoryRecord {
+		return legacyRepositoryRecord
+	}
+	return suffix
 }

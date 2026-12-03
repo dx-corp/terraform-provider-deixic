@@ -41,6 +41,8 @@ type recordServer struct {
 	bindingCommands        map[string]string
 	foreignBindOnRead      bool
 	denyRelationshipWrites bool
+	// denySourceBinds answers every bind as the platform answered the unframed protection key: refused.
+	denySourceBinds bool
 }
 
 func newRecordServer(t *testing.T) *recordServer {
