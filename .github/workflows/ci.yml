@@ -78,11 +78,25 @@ jobs:
           done
           echo "present=true" >> "$GITHUB_OUTPUT"
 
+      # go.mod's `go` line is a minimum that Mono projects. Verify on the newest
+      # patch release of that minor line, so a standard-library security fix
+      # released after the projection does not fail govulncheck here.
+      - name: Resolve Go release line
+        id: go
+        if: steps.source.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          line="$(awk '$1 == "go" { split($2, v, "."); print v[1] "." v[2]; exit }' go.mod)"
+          [[ "$line" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "Cannot read the go directive from go.mod" >&2; exit 1; }
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+
       - name: Set up Go
         if: steps.source.outputs.present == 'true'
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: go.mod
+          go-version: ${{ steps.go.outputs.line }}
+          check-latest: true
           cache: false
 
       - name: Set up Terraform CLI
