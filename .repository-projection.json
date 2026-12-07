@@ -3,11 +3,11 @@
   "projection": "terraform-provider-deixic",
   "projectionSchemaVersion": 1,
   "sourceRepository": "dx-corp/mono",
-  "sourceSha": "f83b8efe93721abf2be03c804ab69c4684d06e71",
+  "sourceSha": "e28ef8650e6acbd4316b5e4e4289142f244d061e",
   "destinationRepository": "dx-corp/terraform-provider-deixic",
-  "priorProjectedBase": "4886b44f0d61e8e122e8f678dbede3e469f09fc9",
+  "priorProjectedBase": "a5b964a4cac4715db30bb943e5f29bef4bb9f45b",
   "definitionDigest": "56f988887dac63a90488be51cc0326d10937b2b22e1df689f325b020ca2cf91d",
   "toolDigest": "5c2332c1ee711bcf77923e0765200baf1cc5eb3f",
-  "contentDigest": "259f6040d381bd84dd727842d972854bb5dbcb7113bef3a8ee397307d229e7a0",
+  "contentDigest": "f2c0d5cdb70c48210e4d38adea67930f3a3ae901f444074321a63196e6acfa78",
   "publicationEligible": true
 }
