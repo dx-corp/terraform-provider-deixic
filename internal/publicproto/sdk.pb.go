@@ -12402,8 +12402,10 @@ type GetAuditRequestItemRequest struct {
 	WorkspaceId    string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	AuditId        string                 `protobuf:"bytes,3,opt,name=audit_id,json=auditId,proto3" json:"audit_id,omitempty"`
 	ItemId         string                 `protobuf:"bytes,4,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Include activity for an item bound to an evidence request.
+	IncludeActivity bool `protobuf:"varint,5,opt,name=include_activity,json=includeActivity,proto3" json:"include_activity,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetAuditRequestItemRequest) Reset() {
@@ -12464,9 +12466,18 @@ func (x *GetAuditRequestItemRequest) GetItemId() string {
 	return ""
 }
 
+func (x *GetAuditRequestItemRequest) GetIncludeActivity() bool {
+	if x != nil {
+		return x.IncludeActivity
+	}
+	return false
+}
+
 type GetAuditRequestItemResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Request       *AuditRequestItem      `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Request *AuditRequestItem      `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	// Present when activity was requested and the item is bound to a request.
+	Activity      *AuditRequestActivity `protobuf:"bytes,2,opt,name=activity,proto3" json:"activity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -12506,6 +12517,243 @@ func (x *GetAuditRequestItemResponse) GetRequest() *AuditRequestItem {
 		return x.Request
 	}
 	return nil
+}
+
+func (x *GetAuditRequestItemResponse) GetActivity() *AuditRequestActivity {
+	if x != nil {
+		return x.Activity
+	}
+	return nil
+}
+
+type AuditRequestActivity struct {
+	state   protoimpl.MessageState        `protogen:"open.v1"`
+	Changes []*AuditRequestChange         `protobuf:"bytes,1,rep,name=changes,proto3" json:"changes,omitempty"`
+	Reviews []*AuditRequestEvidenceReview `protobuf:"bytes,2,rep,name=reviews,proto3" json:"reviews,omitempty"`
+	// True if retained changes, reviews, or the evidence page were truncated.
+	Truncated     bool `protobuf:"varint,3,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditRequestActivity) Reset() {
+	*x = AuditRequestActivity{}
+	mi := &file_deixicpublic_v1_sdk_proto_msgTypes[158]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditRequestActivity) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditRequestActivity) ProtoMessage() {}
+
+func (x *AuditRequestActivity) ProtoReflect() protoreflect.Message {
+	mi := &file_deixicpublic_v1_sdk_proto_msgTypes[158]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditRequestActivity.ProtoReflect.Descriptor instead.
+func (*AuditRequestActivity) Descriptor() ([]byte, []int) {
+	return file_deixicpublic_v1_sdk_proto_rawDescGZIP(), []int{158}
+}
+
+func (x *AuditRequestActivity) GetChanges() []*AuditRequestChange {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
+func (x *AuditRequestActivity) GetReviews() []*AuditRequestEvidenceReview {
+	if x != nil {
+		return x.Reviews
+	}
+	return nil
+}
+
+func (x *AuditRequestActivity) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+type AuditRequestChange struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Revision  int64                  `protobuf:"varint,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	ChangedAt string                 `protobuf:"bytes,2,opt,name=changed_at,json=changedAt,proto3" json:"changed_at,omitempty"`
+	ChangedBy string                 `protobuf:"bytes,3,opt,name=changed_by,json=changedBy,proto3" json:"changed_by,omitempty"`
+	// Empty when the edit left the request's status unchanged.
+	Status        string `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditRequestChange) Reset() {
+	*x = AuditRequestChange{}
+	mi := &file_deixicpublic_v1_sdk_proto_msgTypes[159]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditRequestChange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditRequestChange) ProtoMessage() {}
+
+func (x *AuditRequestChange) ProtoReflect() protoreflect.Message {
+	mi := &file_deixicpublic_v1_sdk_proto_msgTypes[159]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditRequestChange.ProtoReflect.Descriptor instead.
+func (*AuditRequestChange) Descriptor() ([]byte, []int) {
+	return file_deixicpublic_v1_sdk_proto_rawDescGZIP(), []int{159}
+}
+
+func (x *AuditRequestChange) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *AuditRequestChange) GetChangedAt() string {
+	if x != nil {
+		return x.ChangedAt
+	}
+	return ""
+}
+
+func (x *AuditRequestChange) GetChangedBy() string {
+	if x != nil {
+		return x.ChangedBy
+	}
+	return ""
+}
+
+func (x *AuditRequestChange) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type AuditRequestEvidenceReview struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ReviewId       string                 `protobuf:"bytes,1,opt,name=review_id,json=reviewId,proto3" json:"review_id,omitempty"`
+	SubmissionId   string                 `protobuf:"bytes,2,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
+	Verdict        string                 `protobuf:"bytes,3,opt,name=verdict,proto3" json:"verdict,omitempty"`
+	Note           string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	ReviewedBy     string                 `protobuf:"bytes,5,opt,name=reviewed_by,json=reviewedBy,proto3" json:"reviewed_by,omitempty"`
+	ReviewedAt     string                 `protobuf:"bytes,6,opt,name=reviewed_at,json=reviewedAt,proto3" json:"reviewed_at,omitempty"`
+	Current        bool                   `protobuf:"varint,7,opt,name=current,proto3" json:"current,omitempty"`
+	SealedEvidence bool                   `protobuf:"varint,8,opt,name=sealed_evidence,json=sealedEvidence,proto3" json:"sealed_evidence,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AuditRequestEvidenceReview) Reset() {
+	*x = AuditRequestEvidenceReview{}
+	mi := &file_deixicpublic_v1_sdk_proto_msgTypes[160]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditRequestEvidenceReview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditRequestEvidenceReview) ProtoMessage() {}
+
+func (x *AuditRequestEvidenceReview) ProtoReflect() protoreflect.Message {
+	mi := &file_deixicpublic_v1_sdk_proto_msgTypes[160]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditRequestEvidenceReview.ProtoReflect.Descriptor instead.
+func (*AuditRequestEvidenceReview) Descriptor() ([]byte, []int) {
+	return file_deixicpublic_v1_sdk_proto_rawDescGZIP(), []int{160}
+}
+
+func (x *AuditRequestEvidenceReview) GetReviewId() string {
+	if x != nil {
+		return x.ReviewId
+	}
+	return ""
+}
+
+func (x *AuditRequestEvidenceReview) GetSubmissionId() string {
+	if x != nil {
+		return x.SubmissionId
+	}
+	return ""
+}
+
+func (x *AuditRequestEvidenceReview) GetVerdict() string {
+	if x != nil {
+		return x.Verdict
+	}
+	return ""
+}
+
+func (x *AuditRequestEvidenceReview) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *AuditRequestEvidenceReview) GetReviewedBy() string {
+	if x != nil {
+		return x.ReviewedBy
+	}
+	return ""
+}
+
+func (x *AuditRequestEvidenceReview) GetReviewedAt() string {
+	if x != nil {
+		return x.ReviewedAt
+	}
+	return ""
+}
+
+func (x *AuditRequestEvidenceReview) GetCurrent() bool {
+	if x != nil {
+		return x.Current
+	}
+	return false
+}
+
+func (x *AuditRequestEvidenceReview) GetSealedEvidence() bool {
+	if x != nil {
+		return x.SealedEvidence
+	}
+	return false
 }
 
 var File_deixicpublic_v1_sdk_proto protoreflect.FileDescriptor
@@ -13456,14 +13704,38 @@ const file_deixicpublic_v1_sdk_proto_rawDesc = "" +
 	"\baudit_id\x18\x03 \x01(\tR\aauditId\"\x97\x01\n" +
 	"\x19ListAuditRequestsResponse\x12=\n" +
 	"\brequests\x18\x01 \x03(\v2!.deixicpublic.v1.AuditRequestItemR\brequests\x12;\n" +
-	"\x06counts\x18\x02 \x01(\v2#.deixicpublic.v1.AuditRequestCountsR\x06counts\"\x9c\x01\n" +
+	"\x06counts\x18\x02 \x01(\v2#.deixicpublic.v1.AuditRequestCountsR\x06counts\"\xc7\x01\n" +
 	"\x1aGetAuditRequestItemRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x19\n" +
 	"\baudit_id\x18\x03 \x01(\tR\aauditId\x12\x17\n" +
-	"\aitem_id\x18\x04 \x01(\tR\x06itemId\"Z\n" +
+	"\aitem_id\x18\x04 \x01(\tR\x06itemId\x12)\n" +
+	"\x10include_activity\x18\x05 \x01(\bR\x0fincludeActivity\"\x9d\x01\n" +
 	"\x1bGetAuditRequestItemResponse\x12;\n" +
-	"\arequest\x18\x01 \x01(\v2!.deixicpublic.v1.AuditRequestItemR\arequest*\xd7\x01\n" +
+	"\arequest\x18\x01 \x01(\v2!.deixicpublic.v1.AuditRequestItemR\arequest\x12A\n" +
+	"\bactivity\x18\x02 \x01(\v2%.deixicpublic.v1.AuditRequestActivityR\bactivity\"\xba\x01\n" +
+	"\x14AuditRequestActivity\x12=\n" +
+	"\achanges\x18\x01 \x03(\v2#.deixicpublic.v1.AuditRequestChangeR\achanges\x12E\n" +
+	"\areviews\x18\x02 \x03(\v2+.deixicpublic.v1.AuditRequestEvidenceReviewR\areviews\x12\x1c\n" +
+	"\ttruncated\x18\x03 \x01(\bR\ttruncated\"\x86\x01\n" +
+	"\x12AuditRequestChange\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\x03R\brevision\x12\x1d\n" +
+	"\n" +
+	"changed_at\x18\x02 \x01(\tR\tchangedAt\x12\x1d\n" +
+	"\n" +
+	"changed_by\x18\x03 \x01(\tR\tchangedBy\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\"\x91\x02\n" +
+	"\x1aAuditRequestEvidenceReview\x12\x1b\n" +
+	"\treview_id\x18\x01 \x01(\tR\breviewId\x12#\n" +
+	"\rsubmission_id\x18\x02 \x01(\tR\fsubmissionId\x12\x18\n" +
+	"\averdict\x18\x03 \x01(\tR\averdict\x12\x12\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\x12\x1f\n" +
+	"\vreviewed_by\x18\x05 \x01(\tR\n" +
+	"reviewedBy\x12\x1f\n" +
+	"\vreviewed_at\x18\x06 \x01(\tR\n" +
+	"reviewedAt\x12\x18\n" +
+	"\acurrent\x18\a \x01(\bR\acurrent\x12'\n" +
+	"\x0fsealed_evidence\x18\b \x01(\bR\x0esealedEvidence*\xd7\x01\n" +
 	"\tTurnState\x12\x1a\n" +
 	"\x16TURN_STATE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13TURN_STATE_ACCEPTED\x10\x01\x12\x16\n" +
@@ -13682,7 +13954,7 @@ func file_deixicpublic_v1_sdk_proto_rawDescGZIP() []byte {
 }
 
 var file_deixicpublic_v1_sdk_proto_enumTypes = make([]protoimpl.EnumInfo, 19)
-var file_deixicpublic_v1_sdk_proto_msgTypes = make([]protoimpl.MessageInfo, 158)
+var file_deixicpublic_v1_sdk_proto_msgTypes = make([]protoimpl.MessageInfo, 161)
 var file_deixicpublic_v1_sdk_proto_goTypes = []any{
 	(TurnState)(0),                                   // 0: deixicpublic.v1.TurnState
 	(WaitingReason)(0),                               // 1: deixicpublic.v1.WaitingReason
@@ -13861,26 +14133,29 @@ var file_deixicpublic_v1_sdk_proto_goTypes = []any{
 	(*ListAuditRequestsResponse)(nil),                // 174: deixicpublic.v1.ListAuditRequestsResponse
 	(*GetAuditRequestItemRequest)(nil),               // 175: deixicpublic.v1.GetAuditRequestItemRequest
 	(*GetAuditRequestItemResponse)(nil),              // 176: deixicpublic.v1.GetAuditRequestItemResponse
-	(*timestamppb.Timestamp)(nil),                    // 177: google.protobuf.Timestamp
+	(*AuditRequestActivity)(nil),                     // 177: deixicpublic.v1.AuditRequestActivity
+	(*AuditRequestChange)(nil),                       // 178: deixicpublic.v1.AuditRequestChange
+	(*AuditRequestEvidenceReview)(nil),               // 179: deixicpublic.v1.AuditRequestEvidenceReview
+	(*timestamppb.Timestamp)(nil),                    // 180: google.protobuf.Timestamp
 }
 var file_deixicpublic_v1_sdk_proto_depIdxs = []int32{
 	0,   // 0: deixicpublic.v1.TaskTurn.state:type_name -> deixicpublic.v1.TurnState
 	1,   // 1: deixicpublic.v1.TaskTurn.waiting_reason:type_name -> deixicpublic.v1.WaitingReason
 	20,  // 2: deixicpublic.v1.TaskTurn.terminal_error:type_name -> deixicpublic.v1.ErrorDetail
-	177, // 3: deixicpublic.v1.TaskTurn.created_at:type_name -> google.protobuf.Timestamp
-	177, // 4: deixicpublic.v1.TaskTurn.updated_at:type_name -> google.protobuf.Timestamp
-	177, // 5: deixicpublic.v1.TaskTurn.completed_at:type_name -> google.protobuf.Timestamp
-	177, // 6: deixicpublic.v1.Thread.updated_at:type_name -> google.protobuf.Timestamp
+	180, // 3: deixicpublic.v1.TaskTurn.created_at:type_name -> google.protobuf.Timestamp
+	180, // 4: deixicpublic.v1.TaskTurn.updated_at:type_name -> google.protobuf.Timestamp
+	180, // 5: deixicpublic.v1.TaskTurn.completed_at:type_name -> google.protobuf.Timestamp
+	180, // 6: deixicpublic.v1.Thread.updated_at:type_name -> google.protobuf.Timestamp
 	2,   // 7: deixicpublic.v1.TaskMessage.role:type_name -> deixicpublic.v1.MessageRole
-	177, // 8: deixicpublic.v1.TaskMessage.created_at:type_name -> google.protobuf.Timestamp
+	180, // 8: deixicpublic.v1.TaskMessage.created_at:type_name -> google.protobuf.Timestamp
 	3,   // 9: deixicpublic.v1.TaskEvent.kind:type_name -> deixicpublic.v1.EventKind
 	24,  // 10: deixicpublic.v1.TaskEvent.evidence:type_name -> deixicpublic.v1.EvidenceReference
-	177, // 11: deixicpublic.v1.TaskEvent.created_at:type_name -> google.protobuf.Timestamp
+	180, // 11: deixicpublic.v1.TaskEvent.created_at:type_name -> google.protobuf.Timestamp
 	4,   // 12: deixicpublic.v1.TaskEvent.request_kind:type_name -> deixicpublic.v1.RequestKind
 	20,  // 13: deixicpublic.v1.TaskEvent.terminal_error:type_name -> deixicpublic.v1.ErrorDetail
 	27,  // 14: deixicpublic.v1.CodingAcceptance.outputs:type_name -> deixicpublic.v1.CodingOutput
 	5,   // 15: deixicpublic.v1.Receipt.state:type_name -> deixicpublic.v1.ReceiptState
-	177, // 16: deixicpublic.v1.Receipt.updated_at:type_name -> google.protobuf.Timestamp
+	180, // 16: deixicpublic.v1.Receipt.updated_at:type_name -> google.protobuf.Timestamp
 	26,  // 17: deixicpublic.v1.Receipt.allowed_actions:type_name -> deixicpublic.v1.ReceiptAction
 	24,  // 18: deixicpublic.v1.Receipt.evidence:type_name -> deixicpublic.v1.EvidenceReference
 	28,  // 19: deixicpublic.v1.Receipt.coding_acceptance:type_name -> deixicpublic.v1.CodingAcceptance
@@ -13893,13 +14168,13 @@ var file_deixicpublic_v1_sdk_proto_depIdxs = []int32{
 	30,  // 26: deixicpublic.v1.GetModelReadinessResponse.selection:type_name -> deixicpublic.v1.ModelSelection
 	6,   // 27: deixicpublic.v1.GetModelReadinessResponse.state:type_name -> deixicpublic.v1.ModelReadinessState
 	7,   // 28: deixicpublic.v1.GetModelReadinessResponse.next_actions:type_name -> deixicpublic.v1.ModelNextAction
-	177, // 29: deixicpublic.v1.GetModelReadinessResponse.evaluated_at:type_name -> google.protobuf.Timestamp
+	180, // 29: deixicpublic.v1.GetModelReadinessResponse.evaluated_at:type_name -> google.protobuf.Timestamp
 	8,   // 30: deixicpublic.v1.ClientRule.scope:type_name -> deixicpublic.v1.ClientRuleScope
 	9,   // 31: deixicpublic.v1.ClientMcpPolicy.mode:type_name -> deixicpublic.v1.ClientMcpMode
 	37,  // 32: deixicpublic.v1.ClientMcpPolicy.servers:type_name -> deixicpublic.v1.ClientMcpServer
 	19,  // 33: deixicpublic.v1.GetClientSetupRequest.scope:type_name -> deixicpublic.v1.Scope
 	19,  // 34: deixicpublic.v1.GetClientSetupResponse.scope:type_name -> deixicpublic.v1.Scope
-	177, // 35: deixicpublic.v1.GetClientSetupResponse.issued_at:type_name -> google.protobuf.Timestamp
+	180, // 35: deixicpublic.v1.GetClientSetupResponse.issued_at:type_name -> google.protobuf.Timestamp
 	35,  // 36: deixicpublic.v1.GetClientSetupResponse.rules:type_name -> deixicpublic.v1.ClientRule
 	36,  // 37: deixicpublic.v1.GetClientSetupResponse.skills:type_name -> deixicpublic.v1.ClientSkill
 	38,  // 38: deixicpublic.v1.GetClientSetupResponse.mcp:type_name -> deixicpublic.v1.ClientMcpPolicy
@@ -14002,30 +14277,30 @@ var file_deixicpublic_v1_sdk_proto_depIdxs = []int32{
 	19,  // 135: deixicpublic.v1.GetVoiceCatalogResponse.scope:type_name -> deixicpublic.v1.Scope
 	138, // 136: deixicpublic.v1.GetVoiceCatalogResponse.voices:type_name -> deixicpublic.v1.BrandVoice
 	17,  // 137: deixicpublic.v1.Control.state:type_name -> deixicpublic.v1.ControlState
-	177, // 138: deixicpublic.v1.Control.assessed_at:type_name -> google.protobuf.Timestamp
+	180, // 138: deixicpublic.v1.Control.assessed_at:type_name -> google.protobuf.Timestamp
 	140, // 139: deixicpublic.v1.ListControlsResponse.controls:type_name -> deixicpublic.v1.Control
 	17,  // 140: deixicpublic.v1.ControlTestState.state:type_name -> deixicpublic.v1.ControlState
-	177, // 141: deixicpublic.v1.ControlTestState.assessed_at:type_name -> google.protobuf.Timestamp
+	180, // 141: deixicpublic.v1.ControlTestState.assessed_at:type_name -> google.protobuf.Timestamp
 	140, // 142: deixicpublic.v1.GetControlResponse.control:type_name -> deixicpublic.v1.Control
 	144, // 143: deixicpublic.v1.GetControlResponse.requirements:type_name -> deixicpublic.v1.ControlRequirement
 	145, // 144: deixicpublic.v1.GetControlResponse.tests:type_name -> deixicpublic.v1.ControlTestState
 	17,  // 145: deixicpublic.v1.Test.state:type_name -> deixicpublic.v1.ControlState
-	177, // 146: deixicpublic.v1.Test.assessed_at:type_name -> google.protobuf.Timestamp
+	180, // 146: deixicpublic.v1.Test.assessed_at:type_name -> google.protobuf.Timestamp
 	147, // 147: deixicpublic.v1.ListTestsResponse.tests:type_name -> deixicpublic.v1.Test
 	18,  // 148: deixicpublic.v1.TestResourceResult.state:type_name -> deixicpublic.v1.TestResultState
-	177, // 149: deixicpublic.v1.TestResourceResult.evaluated_at:type_name -> google.protobuf.Timestamp
-	177, // 150: deixicpublic.v1.TestResourceResult.state_since:type_name -> google.protobuf.Timestamp
+	180, // 149: deixicpublic.v1.TestResourceResult.evaluated_at:type_name -> google.protobuf.Timestamp
+	180, // 150: deixicpublic.v1.TestResourceResult.state_since:type_name -> google.protobuf.Timestamp
 	147, // 151: deixicpublic.v1.GetTestResponse.test:type_name -> deixicpublic.v1.Test
 	150, // 152: deixicpublic.v1.GetTestResponse.resources:type_name -> deixicpublic.v1.TestResourceResult
-	177, // 153: deixicpublic.v1.GetTestResponse.last_evaluated_at:type_name -> google.protobuf.Timestamp
+	180, // 153: deixicpublic.v1.GetTestResponse.last_evaluated_at:type_name -> google.protobuf.Timestamp
 	17,  // 154: deixicpublic.v1.Evidence.state:type_name -> deixicpublic.v1.ControlState
-	177, // 155: deixicpublic.v1.Evidence.due_at:type_name -> google.protobuf.Timestamp
+	180, // 155: deixicpublic.v1.Evidence.due_at:type_name -> google.protobuf.Timestamp
 	153, // 156: deixicpublic.v1.ListEvidenceResponse.evidence:type_name -> deixicpublic.v1.Evidence
-	177, // 157: deixicpublic.v1.EvidenceVersion.collected_at:type_name -> google.protobuf.Timestamp
-	177, // 158: deixicpublic.v1.EvidenceVersion.covers_start:type_name -> google.protobuf.Timestamp
-	177, // 159: deixicpublic.v1.EvidenceVersion.covers_end:type_name -> google.protobuf.Timestamp
+	180, // 157: deixicpublic.v1.EvidenceVersion.collected_at:type_name -> google.protobuf.Timestamp
+	180, // 158: deixicpublic.v1.EvidenceVersion.covers_start:type_name -> google.protobuf.Timestamp
+	180, // 159: deixicpublic.v1.EvidenceVersion.covers_end:type_name -> google.protobuf.Timestamp
 	156, // 160: deixicpublic.v1.ListEvidenceVersionsResponse.versions:type_name -> deixicpublic.v1.EvidenceVersion
-	177, // 161: deixicpublic.v1.Asset.last_seen_at:type_name -> google.protobuf.Timestamp
+	180, // 161: deixicpublic.v1.Asset.last_seen_at:type_name -> google.protobuf.Timestamp
 	161, // 162: deixicpublic.v1.ListAssetsResponse.assets:type_name -> deixicpublic.v1.Asset
 	161, // 163: deixicpublic.v1.GetAssetResponse.asset:type_name -> deixicpublic.v1.Asset
 	166, // 164: deixicpublic.v1.ListAuditsResponse.audits:type_name -> deixicpublic.v1.Audit
@@ -14033,107 +14308,110 @@ var file_deixicpublic_v1_sdk_proto_depIdxs = []int32{
 	171, // 166: deixicpublic.v1.ListAuditRequestsResponse.requests:type_name -> deixicpublic.v1.AuditRequestItem
 	172, // 167: deixicpublic.v1.ListAuditRequestsResponse.counts:type_name -> deixicpublic.v1.AuditRequestCounts
 	171, // 168: deixicpublic.v1.GetAuditRequestItemResponse.request:type_name -> deixicpublic.v1.AuditRequestItem
-	111, // 169: deixicpublic.v1.DeixicPublicService.GetThread:input_type -> deixicpublic.v1.GetThreadRequest
-	113, // 170: deixicpublic.v1.DeixicPublicService.ListThreads:input_type -> deixicpublic.v1.ListThreadsRequest
-	115, // 171: deixicpublic.v1.DeixicPublicService.RenameThread:input_type -> deixicpublic.v1.RenameThreadRequest
-	117, // 172: deixicpublic.v1.DeixicPublicService.ArchiveThread:input_type -> deixicpublic.v1.ArchiveThreadRequest
-	119, // 173: deixicpublic.v1.DeixicPublicService.ListEvents:input_type -> deixicpublic.v1.ListEventsRequest
-	121, // 174: deixicpublic.v1.DeixicPublicService.WatchEvents:input_type -> deixicpublic.v1.WatchEventsRequest
-	124, // 175: deixicpublic.v1.DeixicPublicService.SubmitTask:input_type -> deixicpublic.v1.SubmitTaskRequest
-	135, // 176: deixicpublic.v1.DeixicPublicService.SubmitVoicedTask:input_type -> deixicpublic.v1.SubmitVoicedTaskRequest
-	137, // 177: deixicpublic.v1.DeixicPublicService.GetVoiceCatalog:input_type -> deixicpublic.v1.GetVoiceCatalogRequest
-	126, // 178: deixicpublic.v1.DeixicPublicService.InterruptTask:input_type -> deixicpublic.v1.InterruptTaskRequest
-	128, // 179: deixicpublic.v1.DeixicPublicService.RespondToRequest:input_type -> deixicpublic.v1.RespondToRequestRequest
-	130, // 180: deixicpublic.v1.DeixicPublicService.GetReceipt:input_type -> deixicpublic.v1.GetReceiptRequest
-	132, // 181: deixicpublic.v1.DeixicPublicService.ResolveReceiptAction:input_type -> deixicpublic.v1.ResolveReceiptActionRequest
-	33,  // 182: deixicpublic.v1.DeixicPublicService.GetModelReadiness:input_type -> deixicpublic.v1.GetModelReadinessRequest
-	39,  // 183: deixicpublic.v1.DeixicPublicService.GetClientSetup:input_type -> deixicpublic.v1.GetClientSetupRequest
-	43,  // 184: deixicpublic.v1.DeixicPublicService.SubmitIssueReport:input_type -> deixicpublic.v1.SubmitIssueReportRequest
-	52,  // 185: deixicpublic.v1.DeixicPublicService.CreateBusinessObject:input_type -> deixicpublic.v1.CreateBusinessObjectRequest
-	54,  // 186: deixicpublic.v1.DeixicPublicService.GetBusinessObject:input_type -> deixicpublic.v1.GetBusinessObjectRequest
-	56,  // 187: deixicpublic.v1.DeixicPublicService.UpdateBusinessObject:input_type -> deixicpublic.v1.UpdateBusinessObjectRequest
-	58,  // 188: deixicpublic.v1.DeixicPublicService.DeleteBusinessObject:input_type -> deixicpublic.v1.DeleteBusinessObjectRequest
-	60,  // 189: deixicpublic.v1.DeixicPublicService.ListBusinessObjects:input_type -> deixicpublic.v1.ListBusinessObjectsRequest
-	85,  // 190: deixicpublic.v1.DeixicPublicService.ListBusinessObjectTypes:input_type -> deixicpublic.v1.ListBusinessObjectTypesRequest
-	77,  // 191: deixicpublic.v1.DeixicPublicService.DefineBusinessObjectType:input_type -> deixicpublic.v1.DefineBusinessObjectTypeRequest
-	79,  // 192: deixicpublic.v1.DeixicPublicService.GetBusinessObjectType:input_type -> deixicpublic.v1.GetBusinessObjectTypeRequest
-	81,  // 193: deixicpublic.v1.DeixicPublicService.UpsertBusinessObject:input_type -> deixicpublic.v1.UpsertBusinessObjectRequest
-	82,  // 194: deixicpublic.v1.DeixicPublicService.TransitionBusinessObject:input_type -> deixicpublic.v1.TransitionBusinessObjectRequest
-	88,  // 195: deixicpublic.v1.DeixicPublicService.ListBusinessBlueprints:input_type -> deixicpublic.v1.ListBusinessBlueprintsRequest
-	91,  // 196: deixicpublic.v1.DeixicPublicService.BindBusinessObjectSource:input_type -> deixicpublic.v1.BindBusinessObjectSourceRequest
-	94,  // 197: deixicpublic.v1.DeixicPublicService.ListBusinessObjectRelationships:input_type -> deixicpublic.v1.ListBusinessObjectRelationshipsRequest
-	96,  // 198: deixicpublic.v1.DeixicPublicService.CreateBusinessObjectRelationship:input_type -> deixicpublic.v1.CreateBusinessObjectRelationshipRequest
-	98,  // 199: deixicpublic.v1.DeixicPublicService.DeleteBusinessObjectRelationship:input_type -> deixicpublic.v1.DeleteBusinessObjectRelationshipRequest
-	101, // 200: deixicpublic.v1.DeixicPublicService.GetProgram:input_type -> deixicpublic.v1.GetProgramRequest
-	103, // 201: deixicpublic.v1.DeixicPublicService.CreateProgram:input_type -> deixicpublic.v1.CreateProgramRequest
-	105, // 202: deixicpublic.v1.DeixicPublicService.UpdateProgram:input_type -> deixicpublic.v1.UpdateProgramRequest
-	109, // 203: deixicpublic.v1.DeixicPublicService.ReconcileComplianceLibrary:input_type -> deixicpublic.v1.ReconcileComplianceLibraryRequest
-	141, // 204: deixicpublic.v1.DeixicPublicService.ListControls:input_type -> deixicpublic.v1.ListControlsRequest
-	143, // 205: deixicpublic.v1.DeixicPublicService.GetControl:input_type -> deixicpublic.v1.GetControlRequest
-	148, // 206: deixicpublic.v1.DeixicPublicService.ListTests:input_type -> deixicpublic.v1.ListTestsRequest
-	151, // 207: deixicpublic.v1.DeixicPublicService.GetTest:input_type -> deixicpublic.v1.GetTestRequest
-	154, // 208: deixicpublic.v1.DeixicPublicService.ListEvidence:input_type -> deixicpublic.v1.ListEvidenceRequest
-	157, // 209: deixicpublic.v1.DeixicPublicService.ListEvidenceVersions:input_type -> deixicpublic.v1.ListEvidenceVersionsRequest
-	159, // 210: deixicpublic.v1.DeixicPublicService.GetEvidenceContent:input_type -> deixicpublic.v1.GetEvidenceContentRequest
-	162, // 211: deixicpublic.v1.DeixicPublicService.ListAssets:input_type -> deixicpublic.v1.ListAssetsRequest
-	164, // 212: deixicpublic.v1.DeixicPublicService.GetAsset:input_type -> deixicpublic.v1.GetAssetRequest
-	167, // 213: deixicpublic.v1.DeixicPublicService.ListAudits:input_type -> deixicpublic.v1.ListAuditsRequest
-	169, // 214: deixicpublic.v1.DeixicPublicService.GetAudit:input_type -> deixicpublic.v1.GetAuditRequest
-	173, // 215: deixicpublic.v1.DeixicPublicService.ListAuditRequests:input_type -> deixicpublic.v1.ListAuditRequestsRequest
-	175, // 216: deixicpublic.v1.DeixicPublicService.GetAuditRequestItem:input_type -> deixicpublic.v1.GetAuditRequestItemRequest
-	112, // 217: deixicpublic.v1.DeixicPublicService.GetThread:output_type -> deixicpublic.v1.GetThreadResponse
-	114, // 218: deixicpublic.v1.DeixicPublicService.ListThreads:output_type -> deixicpublic.v1.ListThreadsResponse
-	116, // 219: deixicpublic.v1.DeixicPublicService.RenameThread:output_type -> deixicpublic.v1.RenameThreadResponse
-	118, // 220: deixicpublic.v1.DeixicPublicService.ArchiveThread:output_type -> deixicpublic.v1.ArchiveThreadResponse
-	120, // 221: deixicpublic.v1.DeixicPublicService.ListEvents:output_type -> deixicpublic.v1.ListEventsResponse
-	122, // 222: deixicpublic.v1.DeixicPublicService.WatchEvents:output_type -> deixicpublic.v1.WatchEventsResponse
-	125, // 223: deixicpublic.v1.DeixicPublicService.SubmitTask:output_type -> deixicpublic.v1.SubmitTaskResponse
-	136, // 224: deixicpublic.v1.DeixicPublicService.SubmitVoicedTask:output_type -> deixicpublic.v1.SubmitVoicedTaskResponse
-	139, // 225: deixicpublic.v1.DeixicPublicService.GetVoiceCatalog:output_type -> deixicpublic.v1.GetVoiceCatalogResponse
-	127, // 226: deixicpublic.v1.DeixicPublicService.InterruptTask:output_type -> deixicpublic.v1.InterruptTaskResponse
-	129, // 227: deixicpublic.v1.DeixicPublicService.RespondToRequest:output_type -> deixicpublic.v1.RespondToRequestResponse
-	131, // 228: deixicpublic.v1.DeixicPublicService.GetReceipt:output_type -> deixicpublic.v1.GetReceiptResponse
-	133, // 229: deixicpublic.v1.DeixicPublicService.ResolveReceiptAction:output_type -> deixicpublic.v1.ResolveReceiptActionResponse
-	34,  // 230: deixicpublic.v1.DeixicPublicService.GetModelReadiness:output_type -> deixicpublic.v1.GetModelReadinessResponse
-	40,  // 231: deixicpublic.v1.DeixicPublicService.GetClientSetup:output_type -> deixicpublic.v1.GetClientSetupResponse
-	45,  // 232: deixicpublic.v1.DeixicPublicService.SubmitIssueReport:output_type -> deixicpublic.v1.SubmitIssueReportResponse
-	53,  // 233: deixicpublic.v1.DeixicPublicService.CreateBusinessObject:output_type -> deixicpublic.v1.CreateBusinessObjectResponse
-	55,  // 234: deixicpublic.v1.DeixicPublicService.GetBusinessObject:output_type -> deixicpublic.v1.GetBusinessObjectResponse
-	57,  // 235: deixicpublic.v1.DeixicPublicService.UpdateBusinessObject:output_type -> deixicpublic.v1.UpdateBusinessObjectResponse
-	59,  // 236: deixicpublic.v1.DeixicPublicService.DeleteBusinessObject:output_type -> deixicpublic.v1.DeleteBusinessObjectResponse
-	61,  // 237: deixicpublic.v1.DeixicPublicService.ListBusinessObjects:output_type -> deixicpublic.v1.ListBusinessObjectsResponse
-	86,  // 238: deixicpublic.v1.DeixicPublicService.ListBusinessObjectTypes:output_type -> deixicpublic.v1.ListBusinessObjectTypesResponse
-	78,  // 239: deixicpublic.v1.DeixicPublicService.DefineBusinessObjectType:output_type -> deixicpublic.v1.DefineBusinessObjectTypeResponse
-	80,  // 240: deixicpublic.v1.DeixicPublicService.GetBusinessObjectType:output_type -> deixicpublic.v1.GetBusinessObjectTypeResponse
-	84,  // 241: deixicpublic.v1.DeixicPublicService.UpsertBusinessObject:output_type -> deixicpublic.v1.UpsertBusinessObjectResponse
-	83,  // 242: deixicpublic.v1.DeixicPublicService.TransitionBusinessObject:output_type -> deixicpublic.v1.TransitionBusinessObjectResponse
-	89,  // 243: deixicpublic.v1.DeixicPublicService.ListBusinessBlueprints:output_type -> deixicpublic.v1.ListBusinessBlueprintsResponse
-	92,  // 244: deixicpublic.v1.DeixicPublicService.BindBusinessObjectSource:output_type -> deixicpublic.v1.BindBusinessObjectSourceResponse
-	95,  // 245: deixicpublic.v1.DeixicPublicService.ListBusinessObjectRelationships:output_type -> deixicpublic.v1.ListBusinessObjectRelationshipsResponse
-	97,  // 246: deixicpublic.v1.DeixicPublicService.CreateBusinessObjectRelationship:output_type -> deixicpublic.v1.CreateBusinessObjectRelationshipResponse
-	99,  // 247: deixicpublic.v1.DeixicPublicService.DeleteBusinessObjectRelationship:output_type -> deixicpublic.v1.DeleteBusinessObjectRelationshipResponse
-	102, // 248: deixicpublic.v1.DeixicPublicService.GetProgram:output_type -> deixicpublic.v1.GetProgramResponse
-	104, // 249: deixicpublic.v1.DeixicPublicService.CreateProgram:output_type -> deixicpublic.v1.CreateProgramResponse
-	106, // 250: deixicpublic.v1.DeixicPublicService.UpdateProgram:output_type -> deixicpublic.v1.UpdateProgramResponse
-	110, // 251: deixicpublic.v1.DeixicPublicService.ReconcileComplianceLibrary:output_type -> deixicpublic.v1.ReconcileComplianceLibraryResponse
-	142, // 252: deixicpublic.v1.DeixicPublicService.ListControls:output_type -> deixicpublic.v1.ListControlsResponse
-	146, // 253: deixicpublic.v1.DeixicPublicService.GetControl:output_type -> deixicpublic.v1.GetControlResponse
-	149, // 254: deixicpublic.v1.DeixicPublicService.ListTests:output_type -> deixicpublic.v1.ListTestsResponse
-	152, // 255: deixicpublic.v1.DeixicPublicService.GetTest:output_type -> deixicpublic.v1.GetTestResponse
-	155, // 256: deixicpublic.v1.DeixicPublicService.ListEvidence:output_type -> deixicpublic.v1.ListEvidenceResponse
-	158, // 257: deixicpublic.v1.DeixicPublicService.ListEvidenceVersions:output_type -> deixicpublic.v1.ListEvidenceVersionsResponse
-	160, // 258: deixicpublic.v1.DeixicPublicService.GetEvidenceContent:output_type -> deixicpublic.v1.GetEvidenceContentResponse
-	163, // 259: deixicpublic.v1.DeixicPublicService.ListAssets:output_type -> deixicpublic.v1.ListAssetsResponse
-	165, // 260: deixicpublic.v1.DeixicPublicService.GetAsset:output_type -> deixicpublic.v1.GetAssetResponse
-	168, // 261: deixicpublic.v1.DeixicPublicService.ListAudits:output_type -> deixicpublic.v1.ListAuditsResponse
-	170, // 262: deixicpublic.v1.DeixicPublicService.GetAudit:output_type -> deixicpublic.v1.GetAuditResponse
-	174, // 263: deixicpublic.v1.DeixicPublicService.ListAuditRequests:output_type -> deixicpublic.v1.ListAuditRequestsResponse
-	176, // 264: deixicpublic.v1.DeixicPublicService.GetAuditRequestItem:output_type -> deixicpublic.v1.GetAuditRequestItemResponse
-	217, // [217:265] is the sub-list for method output_type
-	169, // [169:217] is the sub-list for method input_type
-	169, // [169:169] is the sub-list for extension type_name
-	169, // [169:169] is the sub-list for extension extendee
-	0,   // [0:169] is the sub-list for field type_name
+	177, // 169: deixicpublic.v1.GetAuditRequestItemResponse.activity:type_name -> deixicpublic.v1.AuditRequestActivity
+	178, // 170: deixicpublic.v1.AuditRequestActivity.changes:type_name -> deixicpublic.v1.AuditRequestChange
+	179, // 171: deixicpublic.v1.AuditRequestActivity.reviews:type_name -> deixicpublic.v1.AuditRequestEvidenceReview
+	111, // 172: deixicpublic.v1.DeixicPublicService.GetThread:input_type -> deixicpublic.v1.GetThreadRequest
+	113, // 173: deixicpublic.v1.DeixicPublicService.ListThreads:input_type -> deixicpublic.v1.ListThreadsRequest
+	115, // 174: deixicpublic.v1.DeixicPublicService.RenameThread:input_type -> deixicpublic.v1.RenameThreadRequest
+	117, // 175: deixicpublic.v1.DeixicPublicService.ArchiveThread:input_type -> deixicpublic.v1.ArchiveThreadRequest
+	119, // 176: deixicpublic.v1.DeixicPublicService.ListEvents:input_type -> deixicpublic.v1.ListEventsRequest
+	121, // 177: deixicpublic.v1.DeixicPublicService.WatchEvents:input_type -> deixicpublic.v1.WatchEventsRequest
+	124, // 178: deixicpublic.v1.DeixicPublicService.SubmitTask:input_type -> deixicpublic.v1.SubmitTaskRequest
+	135, // 179: deixicpublic.v1.DeixicPublicService.SubmitVoicedTask:input_type -> deixicpublic.v1.SubmitVoicedTaskRequest
+	137, // 180: deixicpublic.v1.DeixicPublicService.GetVoiceCatalog:input_type -> deixicpublic.v1.GetVoiceCatalogRequest
+	126, // 181: deixicpublic.v1.DeixicPublicService.InterruptTask:input_type -> deixicpublic.v1.InterruptTaskRequest
+	128, // 182: deixicpublic.v1.DeixicPublicService.RespondToRequest:input_type -> deixicpublic.v1.RespondToRequestRequest
+	130, // 183: deixicpublic.v1.DeixicPublicService.GetReceipt:input_type -> deixicpublic.v1.GetReceiptRequest
+	132, // 184: deixicpublic.v1.DeixicPublicService.ResolveReceiptAction:input_type -> deixicpublic.v1.ResolveReceiptActionRequest
+	33,  // 185: deixicpublic.v1.DeixicPublicService.GetModelReadiness:input_type -> deixicpublic.v1.GetModelReadinessRequest
+	39,  // 186: deixicpublic.v1.DeixicPublicService.GetClientSetup:input_type -> deixicpublic.v1.GetClientSetupRequest
+	43,  // 187: deixicpublic.v1.DeixicPublicService.SubmitIssueReport:input_type -> deixicpublic.v1.SubmitIssueReportRequest
+	52,  // 188: deixicpublic.v1.DeixicPublicService.CreateBusinessObject:input_type -> deixicpublic.v1.CreateBusinessObjectRequest
+	54,  // 189: deixicpublic.v1.DeixicPublicService.GetBusinessObject:input_type -> deixicpublic.v1.GetBusinessObjectRequest
+	56,  // 190: deixicpublic.v1.DeixicPublicService.UpdateBusinessObject:input_type -> deixicpublic.v1.UpdateBusinessObjectRequest
+	58,  // 191: deixicpublic.v1.DeixicPublicService.DeleteBusinessObject:input_type -> deixicpublic.v1.DeleteBusinessObjectRequest
+	60,  // 192: deixicpublic.v1.DeixicPublicService.ListBusinessObjects:input_type -> deixicpublic.v1.ListBusinessObjectsRequest
+	85,  // 193: deixicpublic.v1.DeixicPublicService.ListBusinessObjectTypes:input_type -> deixicpublic.v1.ListBusinessObjectTypesRequest
+	77,  // 194: deixicpublic.v1.DeixicPublicService.DefineBusinessObjectType:input_type -> deixicpublic.v1.DefineBusinessObjectTypeRequest
+	79,  // 195: deixicpublic.v1.DeixicPublicService.GetBusinessObjectType:input_type -> deixicpublic.v1.GetBusinessObjectTypeRequest
+	81,  // 196: deixicpublic.v1.DeixicPublicService.UpsertBusinessObject:input_type -> deixicpublic.v1.UpsertBusinessObjectRequest
+	82,  // 197: deixicpublic.v1.DeixicPublicService.TransitionBusinessObject:input_type -> deixicpublic.v1.TransitionBusinessObjectRequest
+	88,  // 198: deixicpublic.v1.DeixicPublicService.ListBusinessBlueprints:input_type -> deixicpublic.v1.ListBusinessBlueprintsRequest
+	91,  // 199: deixicpublic.v1.DeixicPublicService.BindBusinessObjectSource:input_type -> deixicpublic.v1.BindBusinessObjectSourceRequest
+	94,  // 200: deixicpublic.v1.DeixicPublicService.ListBusinessObjectRelationships:input_type -> deixicpublic.v1.ListBusinessObjectRelationshipsRequest
+	96,  // 201: deixicpublic.v1.DeixicPublicService.CreateBusinessObjectRelationship:input_type -> deixicpublic.v1.CreateBusinessObjectRelationshipRequest
+	98,  // 202: deixicpublic.v1.DeixicPublicService.DeleteBusinessObjectRelationship:input_type -> deixicpublic.v1.DeleteBusinessObjectRelationshipRequest
+	101, // 203: deixicpublic.v1.DeixicPublicService.GetProgram:input_type -> deixicpublic.v1.GetProgramRequest
+	103, // 204: deixicpublic.v1.DeixicPublicService.CreateProgram:input_type -> deixicpublic.v1.CreateProgramRequest
+	105, // 205: deixicpublic.v1.DeixicPublicService.UpdateProgram:input_type -> deixicpublic.v1.UpdateProgramRequest
+	109, // 206: deixicpublic.v1.DeixicPublicService.ReconcileComplianceLibrary:input_type -> deixicpublic.v1.ReconcileComplianceLibraryRequest
+	141, // 207: deixicpublic.v1.DeixicPublicService.ListControls:input_type -> deixicpublic.v1.ListControlsRequest
+	143, // 208: deixicpublic.v1.DeixicPublicService.GetControl:input_type -> deixicpublic.v1.GetControlRequest
+	148, // 209: deixicpublic.v1.DeixicPublicService.ListTests:input_type -> deixicpublic.v1.ListTestsRequest
+	151, // 210: deixicpublic.v1.DeixicPublicService.GetTest:input_type -> deixicpublic.v1.GetTestRequest
+	154, // 211: deixicpublic.v1.DeixicPublicService.ListEvidence:input_type -> deixicpublic.v1.ListEvidenceRequest
+	157, // 212: deixicpublic.v1.DeixicPublicService.ListEvidenceVersions:input_type -> deixicpublic.v1.ListEvidenceVersionsRequest
+	159, // 213: deixicpublic.v1.DeixicPublicService.GetEvidenceContent:input_type -> deixicpublic.v1.GetEvidenceContentRequest
+	162, // 214: deixicpublic.v1.DeixicPublicService.ListAssets:input_type -> deixicpublic.v1.ListAssetsRequest
+	164, // 215: deixicpublic.v1.DeixicPublicService.GetAsset:input_type -> deixicpublic.v1.GetAssetRequest
+	167, // 216: deixicpublic.v1.DeixicPublicService.ListAudits:input_type -> deixicpublic.v1.ListAuditsRequest
+	169, // 217: deixicpublic.v1.DeixicPublicService.GetAudit:input_type -> deixicpublic.v1.GetAuditRequest
+	173, // 218: deixicpublic.v1.DeixicPublicService.ListAuditRequests:input_type -> deixicpublic.v1.ListAuditRequestsRequest
+	175, // 219: deixicpublic.v1.DeixicPublicService.GetAuditRequestItem:input_type -> deixicpublic.v1.GetAuditRequestItemRequest
+	112, // 220: deixicpublic.v1.DeixicPublicService.GetThread:output_type -> deixicpublic.v1.GetThreadResponse
+	114, // 221: deixicpublic.v1.DeixicPublicService.ListThreads:output_type -> deixicpublic.v1.ListThreadsResponse
+	116, // 222: deixicpublic.v1.DeixicPublicService.RenameThread:output_type -> deixicpublic.v1.RenameThreadResponse
+	118, // 223: deixicpublic.v1.DeixicPublicService.ArchiveThread:output_type -> deixicpublic.v1.ArchiveThreadResponse
+	120, // 224: deixicpublic.v1.DeixicPublicService.ListEvents:output_type -> deixicpublic.v1.ListEventsResponse
+	122, // 225: deixicpublic.v1.DeixicPublicService.WatchEvents:output_type -> deixicpublic.v1.WatchEventsResponse
+	125, // 226: deixicpublic.v1.DeixicPublicService.SubmitTask:output_type -> deixicpublic.v1.SubmitTaskResponse
+	136, // 227: deixicpublic.v1.DeixicPublicService.SubmitVoicedTask:output_type -> deixicpublic.v1.SubmitVoicedTaskResponse
+	139, // 228: deixicpublic.v1.DeixicPublicService.GetVoiceCatalog:output_type -> deixicpublic.v1.GetVoiceCatalogResponse
+	127, // 229: deixicpublic.v1.DeixicPublicService.InterruptTask:output_type -> deixicpublic.v1.InterruptTaskResponse
+	129, // 230: deixicpublic.v1.DeixicPublicService.RespondToRequest:output_type -> deixicpublic.v1.RespondToRequestResponse
+	131, // 231: deixicpublic.v1.DeixicPublicService.GetReceipt:output_type -> deixicpublic.v1.GetReceiptResponse
+	133, // 232: deixicpublic.v1.DeixicPublicService.ResolveReceiptAction:output_type -> deixicpublic.v1.ResolveReceiptActionResponse
+	34,  // 233: deixicpublic.v1.DeixicPublicService.GetModelReadiness:output_type -> deixicpublic.v1.GetModelReadinessResponse
+	40,  // 234: deixicpublic.v1.DeixicPublicService.GetClientSetup:output_type -> deixicpublic.v1.GetClientSetupResponse
+	45,  // 235: deixicpublic.v1.DeixicPublicService.SubmitIssueReport:output_type -> deixicpublic.v1.SubmitIssueReportResponse
+	53,  // 236: deixicpublic.v1.DeixicPublicService.CreateBusinessObject:output_type -> deixicpublic.v1.CreateBusinessObjectResponse
+	55,  // 237: deixicpublic.v1.DeixicPublicService.GetBusinessObject:output_type -> deixicpublic.v1.GetBusinessObjectResponse
+	57,  // 238: deixicpublic.v1.DeixicPublicService.UpdateBusinessObject:output_type -> deixicpublic.v1.UpdateBusinessObjectResponse
+	59,  // 239: deixicpublic.v1.DeixicPublicService.DeleteBusinessObject:output_type -> deixicpublic.v1.DeleteBusinessObjectResponse
+	61,  // 240: deixicpublic.v1.DeixicPublicService.ListBusinessObjects:output_type -> deixicpublic.v1.ListBusinessObjectsResponse
+	86,  // 241: deixicpublic.v1.DeixicPublicService.ListBusinessObjectTypes:output_type -> deixicpublic.v1.ListBusinessObjectTypesResponse
+	78,  // 242: deixicpublic.v1.DeixicPublicService.DefineBusinessObjectType:output_type -> deixicpublic.v1.DefineBusinessObjectTypeResponse
+	80,  // 243: deixicpublic.v1.DeixicPublicService.GetBusinessObjectType:output_type -> deixicpublic.v1.GetBusinessObjectTypeResponse
+	84,  // 244: deixicpublic.v1.DeixicPublicService.UpsertBusinessObject:output_type -> deixicpublic.v1.UpsertBusinessObjectResponse
+	83,  // 245: deixicpublic.v1.DeixicPublicService.TransitionBusinessObject:output_type -> deixicpublic.v1.TransitionBusinessObjectResponse
+	89,  // 246: deixicpublic.v1.DeixicPublicService.ListBusinessBlueprints:output_type -> deixicpublic.v1.ListBusinessBlueprintsResponse
+	92,  // 247: deixicpublic.v1.DeixicPublicService.BindBusinessObjectSource:output_type -> deixicpublic.v1.BindBusinessObjectSourceResponse
+	95,  // 248: deixicpublic.v1.DeixicPublicService.ListBusinessObjectRelationships:output_type -> deixicpublic.v1.ListBusinessObjectRelationshipsResponse
+	97,  // 249: deixicpublic.v1.DeixicPublicService.CreateBusinessObjectRelationship:output_type -> deixicpublic.v1.CreateBusinessObjectRelationshipResponse
+	99,  // 250: deixicpublic.v1.DeixicPublicService.DeleteBusinessObjectRelationship:output_type -> deixicpublic.v1.DeleteBusinessObjectRelationshipResponse
+	102, // 251: deixicpublic.v1.DeixicPublicService.GetProgram:output_type -> deixicpublic.v1.GetProgramResponse
+	104, // 252: deixicpublic.v1.DeixicPublicService.CreateProgram:output_type -> deixicpublic.v1.CreateProgramResponse
+	106, // 253: deixicpublic.v1.DeixicPublicService.UpdateProgram:output_type -> deixicpublic.v1.UpdateProgramResponse
+	110, // 254: deixicpublic.v1.DeixicPublicService.ReconcileComplianceLibrary:output_type -> deixicpublic.v1.ReconcileComplianceLibraryResponse
+	142, // 255: deixicpublic.v1.DeixicPublicService.ListControls:output_type -> deixicpublic.v1.ListControlsResponse
+	146, // 256: deixicpublic.v1.DeixicPublicService.GetControl:output_type -> deixicpublic.v1.GetControlResponse
+	149, // 257: deixicpublic.v1.DeixicPublicService.ListTests:output_type -> deixicpublic.v1.ListTestsResponse
+	152, // 258: deixicpublic.v1.DeixicPublicService.GetTest:output_type -> deixicpublic.v1.GetTestResponse
+	155, // 259: deixicpublic.v1.DeixicPublicService.ListEvidence:output_type -> deixicpublic.v1.ListEvidenceResponse
+	158, // 260: deixicpublic.v1.DeixicPublicService.ListEvidenceVersions:output_type -> deixicpublic.v1.ListEvidenceVersionsResponse
+	160, // 261: deixicpublic.v1.DeixicPublicService.GetEvidenceContent:output_type -> deixicpublic.v1.GetEvidenceContentResponse
+	163, // 262: deixicpublic.v1.DeixicPublicService.ListAssets:output_type -> deixicpublic.v1.ListAssetsResponse
+	165, // 263: deixicpublic.v1.DeixicPublicService.GetAsset:output_type -> deixicpublic.v1.GetAssetResponse
+	168, // 264: deixicpublic.v1.DeixicPublicService.ListAudits:output_type -> deixicpublic.v1.ListAuditsResponse
+	170, // 265: deixicpublic.v1.DeixicPublicService.GetAudit:output_type -> deixicpublic.v1.GetAuditResponse
+	174, // 266: deixicpublic.v1.DeixicPublicService.ListAuditRequests:output_type -> deixicpublic.v1.ListAuditRequestsResponse
+	176, // 267: deixicpublic.v1.DeixicPublicService.GetAuditRequestItem:output_type -> deixicpublic.v1.GetAuditRequestItemResponse
+	220, // [220:268] is the sub-list for method output_type
+	172, // [172:220] is the sub-list for method input_type
+	172, // [172:172] is the sub-list for extension type_name
+	172, // [172:172] is the sub-list for extension extendee
+	0,   // [0:172] is the sub-list for field type_name
 }
 
 func init() { file_deixicpublic_v1_sdk_proto_init() }
@@ -14163,7 +14441,7 @@ func file_deixicpublic_v1_sdk_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_deixicpublic_v1_sdk_proto_rawDesc), len(file_deixicpublic_v1_sdk_proto_rawDesc)),
 			NumEnums:      19,
-			NumMessages:   158,
+			NumMessages:   161,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
