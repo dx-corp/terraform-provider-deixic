@@ -7889,9 +7889,13 @@ func (x *GetThreadResponse) GetSetup() *SetupReadiness {
 }
 
 type ListThreadsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Scope         *Scope                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
-	Archived      bool                   `protobuf:"varint,2,opt,name=archived,proto3" json:"archived,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Scope    *Scope                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
+	Archived bool                   `protobuf:"varint,2,opt,name=archived,proto3" json:"archived,omitempty"`
+	// Threads per page; zero means 50, at most 200.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque; pass next_page_token from the previous page.
+	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7940,9 +7944,25 @@ func (x *ListThreadsRequest) GetArchived() bool {
 	return false
 }
 
+func (x *ListThreadsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListThreadsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
 type ListThreadsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Threads       []*Thread              `protobuf:"bytes,1,rep,name=threads,proto3" json:"threads,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Threads []*Thread              `protobuf:"bytes,1,rep,name=threads,proto3" json:"threads,omitempty"`
+	// Empty when there are no more threads.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7982,6 +8002,13 @@ func (x *ListThreadsResponse) GetThreads() []*Thread {
 		return x.Threads
 	}
 	return nil
+}
+
+func (x *ListThreadsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
 }
 
 type RenameThreadRequest struct {
@@ -13310,12 +13337,16 @@ const file_deixicpublic_v1_sdk_proto_rawDesc = "" +
 	"\x05turns\x18\x04 \x03(\v2\x19.deixicpublic.v1.TaskTurnR\x05turns\x12#\n" +
 	"\rreplay_cursor\x18\x05 \x01(\x03R\freplayCursor\x12&\n" +
 	"\x0fnext_page_token\x18\x06 \x01(\tR\rnextPageToken\x125\n" +
-	"\x05setup\x18\a \x01(\v2\x1f.deixicpublic.v1.SetupReadinessR\x05setup\"^\n" +
+	"\x05setup\x18\a \x01(\v2\x1f.deixicpublic.v1.SetupReadinessR\x05setup\"\x9a\x01\n" +
 	"\x12ListThreadsRequest\x12,\n" +
 	"\x05scope\x18\x01 \x01(\v2\x16.deixicpublic.v1.ScopeR\x05scope\x12\x1a\n" +
-	"\barchived\x18\x02 \x01(\bR\barchived\"H\n" +
+	"\barchived\x18\x02 \x01(\bR\barchived\x12\x1b\n" +
+	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\"p\n" +
 	"\x13ListThreadsResponse\x121\n" +
-	"\athreads\x18\x01 \x03(\v2\x17.deixicpublic.v1.ThreadR\athreads\"v\n" +
+	"\athreads\x18\x01 \x03(\v2\x17.deixicpublic.v1.ThreadR\athreads\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"v\n" +
 	"\x13RenameThreadRequest\x12,\n" +
 	"\x05scope\x18\x01 \x01(\v2\x16.deixicpublic.v1.ScopeR\x05scope\x12\x1b\n" +
 	"\tthread_id\x18\x02 \x01(\tR\bthreadId\x12\x14\n" +
