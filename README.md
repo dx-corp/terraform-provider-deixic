@@ -15,7 +15,7 @@ management uses the connectors HTTP API through the configured connectors endpoi
 ## Requirements
 
 - Terraform 1.9 or later
-- Go 1.26.10 or later to build the provider
+- Go 1.26.12 or later to build the provider
 - A Deixic Platform API endpoint
 - A bearer token with `console:read` and `console:write`
 - An existing published business object type and exact schema revision
